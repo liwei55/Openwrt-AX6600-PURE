@@ -43,6 +43,8 @@ jobs:
           FP="$FP openclash=$(tip vernesong/OpenClash master)"
           FP="$FP passwall=$(tip Openwrt-Passwall/openwrt-passwall main)"
           FP="$FP passwall_packages=$(tip Openwrt-Passwall/openwrt-passwall-packages main)"
+          FP="$FP argon=$(tip sbwml/luci-theme-argon openwrt-25.12)"
+          FP="$FP custom=$(cat Custom/PURE.txt Custom/packages.sh | sha256sum | cut -c1-8)"
           echo "当前：$FP"
           OLD=$(tr '\n' ' ' < Custom/last-build.txt 2>/dev/null | sed 's/ *$//' || true)
           echo "上次：$OLD"
