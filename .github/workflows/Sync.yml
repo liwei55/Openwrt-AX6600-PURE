@@ -1,0 +1,56 @@
+# 每天同步上游，源码或插件有更新才触发编译
+name: Sync-Upstream
+
+on:
+  schedule:
+    - cron: '0 20 * * *'   # 北京时间 04:00
+  workflow_dispatch:
+    inputs:
+      FORCE:
+        description: '不管有没有更新都编译'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync upstream
+        run: |
+          bash Custom/sync.sh
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -A
+          if git diff --cached --quiet; then
+            echo "上游无变化"
+          else
+            git commit -m "sync: ones20250/Openwrt-AX6600@$(cut -c1-7 Custom/upstream.sha)"
+            git push origin HEAD:main
+          fi
+
+      - name: Check for updates
+        id: fp
+        run: |
+          tip() { git ls-remote "https://github.com/$1.git" "refs/heads/$2" | cut -c1-12; }
+          FP="project=$(cut -c1-12 Custom/upstream.sha)"
+          FP="$FP source=$(tip ones20250/immortalwrt_ipq owrt)"
+          FP="$FP openclash=$(tip vernesong/OpenClash master)"
+          FP="$FP passwall=$(tip Openwrt-Passwall/openwrt-passwall main)"
+          FP="$FP passwall_packages=$(tip Openwrt-Passwall/openwrt-passwall-packages main)"
+          echo "当前：$FP"
+          OLD=$(tr '\n' ' ' < Custom/last-build.txt 2>/dev/null | sed 's/ *$//' || true)
+          echo "上次：$OLD"
+          echo "fp=$FP" >> "$GITHUB_OUTPUT"
+          if [ "$FP" != "$OLD" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Trigger build
+        if: steps.fp.outputs.changed == 'true' || inputs.FORCE
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run Build.yml --ref main -f FINGERPRINT="${{ steps.fp.outputs.fp }}"

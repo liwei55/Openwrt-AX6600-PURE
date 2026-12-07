@@ -1,0 +1,69 @@
+# 编译 PURE + PassWall + OpenClash。编译核心直接引用上游 WRT-CORE.yml，上游改进自动跟进
+name: Build-PURE
+
+on:
+  workflow_dispatch:
+    inputs:
+      TEST:
+        description: '仅输出配置文件，不编译固件'
+        type: boolean
+        default: false
+      FINGERPRINT:
+        description: '（由 Sync 自动填写）本次源码指纹'
+        type: string
+        required: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: build-pure
+  cancel-in-progress: false
+
+jobs:
+  core:
+    uses: ones20250/Openwrt-AX6600/.github/workflows/WRT-CORE.yml@main
+    with:
+      WRT_CONFIG: IPQ60XX-WIFI-YES
+      WRT_THEME: bootstrap
+      WRT_NAME: OWRT
+      WRT_SSID: OWRT
+      WRT_WORD: '12345678'
+      WRT_IP: 192.168.10.1
+      WRT_PW: 无
+      WRT_REPO: https://github.com/ones20250/immortalwrt_ipq.git
+      WRT_BRANCH: owrt
+      WRT_SOURCE: ones20250/immortalwrt_ipq
+      WRT_PACKAGE: ''
+      WRT_PROFILE: PURE
+      WRT_TEST: ${{ inputs.TEST && 'true' || 'false' }}
+
+  finish:
+    needs: core
+    if: ${{ !inputs.TEST }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Record fingerprint
+        if: ${{ inputs.FINGERPRINT != '' }}
+        env:
+          FP: ${{ inputs.FINGERPRINT }}
+        run: |
+          echo "$FP" | tr ' ' '\n' > Custom/last-build.txt
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add Custom/last-build.txt
+          git diff --cached --quiet || git commit -m "chore: record built fingerprint"
+          git pull --rebase origin main && git push origin HEAD:main
+      - name: Delete old releases and runs
+        uses: ophub/delete-releases-workflows@main
+        with:
+          gh_token: ${{ secrets.GITHUB_TOKEN }}
+          delete_releases: true
+          releases_keep_latest: 5
+          delete_tags: true
+          delete_workflows: true
+          workflows_keep_day: 30
