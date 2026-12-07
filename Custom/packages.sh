@@ -1,5 +1,6 @@
 # 由 Scripts/Packages.sh 末尾 source 进来（工作目录：wrt/package，可用 UPDATE_PACKAGE）
 UPDATE_PACKAGE "openclash" "vernesong/OpenClash" "master" "pkg"
+UPDATE_PACKAGE "argon" "sbwml/luci-theme-argon" "openwrt-25.12"
 UPDATE_PACKAGE "passwall" "Openwrt-Passwall/openwrt-passwall" "main" "pkg"
 
 # PassWall 依赖（xray/sing-box/chinadns-ng/geoview 等）：上游只给 PLUS 加这个 feed，这里给 PURE 补上

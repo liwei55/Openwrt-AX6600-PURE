@@ -26,7 +26,7 @@ jobs:
     uses: ones20250/Openwrt-AX6600/.github/workflows/WRT-CORE.yml@main
     with:
       WRT_CONFIG: IPQ60XX-WIFI-YES
-      WRT_THEME: bootstrap
+      WRT_THEME: argon
       WRT_NAME: OWRT
       WRT_SSID: OWRT
       WRT_WORD: '12345678'
