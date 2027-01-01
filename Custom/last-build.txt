@@ -1,7 +1,7 @@
 project=e2e651641dc9
 source=b53e8d04d9ec
 openclash=e553e82e01c6
-passwall=8f8d06e5ed36
-passwall_packages=dbfcde844f84
+passwall=b68d07151acf
+passwall_packages=e44861ad311a
 argon=4b8b7849551c
 custom=fd098b86
